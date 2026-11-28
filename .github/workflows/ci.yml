@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  RUSTUP_TOOLCHAIN: '1.98.0'
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -20,7 +23,6 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     env:
-      RUSTUP_TOOLCHAIN: '1.98.0'
       CARGO_INCREMENTAL: '0'
       CARGO_PROFILE_DEV_DEBUG: '0'
     steps:
@@ -46,3 +48,18 @@ jobs:
 
       - name: Test deterministic crash recovery
         run: cargo test --locked --features test-hooks
+
+  linux:
+    name: Linux build (x86-64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+
+      - name: Build release binary
+        run: cargo build --locked --release
